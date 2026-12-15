@@ -108,6 +108,7 @@ $ignore_urls = [
 $flood_protection_on = true;
 $flood_max_buffer_size = 20; // number of lines to keep in buffer, must meet or exceed maxes set below
 $flood_max_conseq_lines = 20;
+$flood_max_conseq_timespan = 1200; // seconds in which these lines must occur
 $flood_max_conseq_time = 600; // secs to +q for
 $flood_max_dupe_lines = 3;
 $flood_max_dupe_time = 600;

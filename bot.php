@@ -108,6 +108,7 @@ $doopdop_lock = false;
 $check_lock = false;
 $lasttime = 0;
 $users = []; // user state data (nick, ident, host)
+$flood_max_conseq_timespan ??= 1200;
 $flood_lines = [];
 $base_msg_len = 60;
 $custom_loop_functions ??= [];
@@ -2338,15 +2339,16 @@ while (1) {
             // process all PRIVMSG to $channel
             if ($ex[1] == 'PRIVMSG' && $ex[2] == $channel) {
                 list($tmpnick, $tmphost) = parsemask($ex[0]);
-                $flood_lines[] = [$tmphost, $msg, microtime()];
+                $flood_lines[] = [$tmphost, $msg, microtime(true)];
                 if (count($flood_lines) > $flood_max_buffer_size) {
                     $tmp = array_shift($flood_lines);
                 }
 
                 // if X consequtive lines by one person, quiet for X secs
                 if (count($flood_lines) >= $flood_max_conseq_lines) {
-                    $flooding = true;
                     $index = count($flood_lines) - 1;
+                    $conseq_start_index = $index - ($flood_max_conseq_lines - 1);
+                    $flooding = ($flood_lines[$index][2] - $flood_lines[$conseq_start_index][2]) <= $flood_max_conseq_timespan;
                     for ($i = 1; $i <= ($flood_max_conseq_lines - 1); $i++) {
                         $index2 = $index - $i;
                         if ($flood_lines[$index2][0] <> $flood_lines[$index][0]) {
