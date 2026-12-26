@@ -96,6 +96,7 @@ $num_file_get_retries = 2;
 $translate_max_chars = empty($translate_max_chars) ? 50000 : $translate_max_chars;
 $ignore_urls = empty($ignore_urls) ? [] : $ignore_urls;
 $ignore_urls = array_merge($ignore_urls, ['google.com/search', 'google.com/images', 'scholar.google.com']);
+$skip_title_hosts = is_array($skip_title_hosts ?? null) ? $skip_title_hosts : [];
 $skip_dupe_output = empty($skip_dupe_output) ? false : $skip_dupe_output;
 $last_send = '';
 $always_opped = !empty($op_bot);
@@ -1149,6 +1150,21 @@ while (1) {
                         $u = 'https://pbs.twimg.com/' . preg_replace('#&format=\w+$#', '', urldecode($m[1]));
                     } else {
                         $u = preg_replace("#^https://$nitter_hosts/#", 'https://x.com/', $u);
+                    }
+                }
+                $url_host = parse_url($u, PHP_URL_HOST);
+                if (is_string($url_host)) {
+                    $url_host = strtolower(rtrim($url_host, '.'));
+                    foreach ($skip_title_hosts as $skip_title_host) {
+                        if (!is_string($skip_title_host)) {
+                            continue;
+                        }
+                        $skip_title_host = strtolower(trim($skip_title_host, '.'));
+                        $host_suffix = ".$skip_title_host";
+                        if ($skip_title_host !== '' && ($url_host === $skip_title_host || substr($url_host, -strlen($host_suffix)) === $host_suffix)) {
+                            echo "Skipping URL title for host $skip_title_host\n";
+                            continue 2;
+                        }
                     }
                 }
                 // title cache
